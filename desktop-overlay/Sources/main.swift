@@ -161,6 +161,8 @@ final class CodexMonitor {
     private var lastStateRaw: String = ""
     private var activeCodexFile: String?
     private var codexFileSizes: [String: UInt64] = [:]
+    private var cachedSessionFiles: [String] = []
+    private var lastEnumTime: Date = .distantPast
     private var currentStatus: String = "waiting"
     private let launchDate = Date()
 
@@ -226,21 +228,23 @@ final class CodexMonitor {
     }
 
     private func recentCodexFiles() -> [String] {
+        // Refresh full recursive list every 2 seconds so resumed old threads AND brand-new threads are caught
+        if Date().timeIntervalSince(lastEnumTime) < 2.0 && !cachedSessionFiles.isEmpty {
+            return cachedSessionFiles
+        }
+        lastEnumTime = Date()
         var result: [String] = []
         let fm = FileManager.default
-        let cal = Calendar.current
-        let now = Date()
-        for offset in [0, -1] {
-            guard let d = cal.date(byAdding: .day, value: offset, to: now) else { continue }
-            let y = String(format: "%04d", cal.component(.year, from: d))
-            let m = String(format: "%02d", cal.component(.month, from: d))
-            let day = String(format: "%02d", cal.component(.day, from: d))
-            let dir = codexSessionsRoot.appendingPathComponent("\(y)/\(m)/\(day)")
-            guard let items = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
-            for item in items where item.hasSuffix(".jsonl") {
-                result.append(dir.appendingPathComponent(item).path)
+        if let enumerator = fm.enumerator(
+            at: codexSessionsRoot,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ) {
+            for case let url as URL in enumerator where url.pathExtension == "jsonl" {
+                result.append(url.path)
             }
         }
+        cachedSessionFiles = result
         return result
     }
 
@@ -322,7 +326,7 @@ final class CodexMonitor {
 // MARK: - App Delegate (Floating NSPanel + Menu Bar Icon + WKWebView Bridge)
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate {
     private var statusItem: NSStatusItem!
     private var autoPopMenuItem: NSMenuItem!
     private var statusMenuItem: NSMenuItem!
@@ -347,6 +351,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     func applicationWillTerminate(_ notification: Notification) {
         monitor.stop()
         server?.stop()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return false
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        hidePanel()
+        return false
     }
 
     private func setupMenuBar() {
@@ -431,6 +444,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             defer: false
         )
         panel.title = "AgentRecess — Codex"
+        panel.delegate = self
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isReleasedWhenClosed = false
