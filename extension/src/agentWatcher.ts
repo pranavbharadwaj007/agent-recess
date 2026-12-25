@@ -23,6 +23,9 @@ export class AgentWatcher implements vscode.Disposable {
   private activeConvId: string | null = null;
   private activeCopilotReqId: string | null = null;
   private copilotPollTimer: NodeJS.Timeout | undefined;
+  private codexPollTimer: NodeJS.Timeout | undefined;
+  private activeCodexFile: string | null = null;
+  private lastKnownCodexSize = new Map<string, number>();
   private agentHostIdleTimer: NodeJS.Timeout | undefined;
   private lastAgentHostMtime = 0;
   private lastKnownTranscriptSize = new Map<string, number>();
@@ -34,6 +37,7 @@ export class AgentWatcher implements vscode.Disposable {
     this.setupAntigravityWatcher();
     this.setupCopilotChatWatcher(storagePath);
     this.setupAgentHostWatcher();
+    this.setupCodexWatcher();
   }
 
   public getStatus(): AgentStatus {
@@ -435,6 +439,98 @@ export class AgentWatcher implements vscode.Disposable {
     }
   }
 
+  private setupCodexWatcher(): void {
+    const sessionsRoot = path.join(os.homedir(), '.codex', 'sessions');
+    if (!fs.existsSync(sessionsRoot)) return;
+
+    const getRecentSessionDirs = (): string[] => {
+      const dirs: string[] = [];
+      const now = new Date();
+      for (const offsetDays of [0, 1]) {
+        const d = new Date(now.getTime() - offsetDays * 86_400_000);
+        const yyyy = String(d.getFullYear());
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const dir = path.join(sessionsRoot, yyyy, mm, dd);
+        if (fs.existsSync(dir)) {
+          dirs.push(dir);
+        }
+      }
+      return dirs;
+    };
+
+    const evaluateCodexFile = (filePath: string) => {
+      try {
+        const stat = fs.statSync(filePath);
+        const prevSize = this.lastKnownCodexSize.get(filePath);
+        const isActive = this.activeCodexFile === filePath;
+        const recentlyModified = Date.now() - stat.mtimeMs < 10_000;
+
+        if (!recentlyModified && !isActive) return;
+
+        if (stat.size <= 0) return;
+        const readSize = Math.min(stat.size, 16384);
+        const fd = fs.openSync(filePath, 'r');
+        const buf = Buffer.alloc(readSize);
+        fs.readSync(fd, buf, 0, readSize, stat.size - readSize);
+        fs.closeSync(fd);
+
+        const lines = buf.toString('utf8').trim().split('\n');
+        const lastLine = lines[lines.length - 1];
+        if (!lastLine) return;
+
+        const entry = JSON.parse(lastLine) as {
+          type?: string;
+          payload?: { type?: string };
+        };
+        const payloadType = entry.payload?.type;
+        const isDone =
+          entry.type === 'event_msg' &&
+          (payloadType === 'task_complete' || payloadType === 'turn_aborted');
+
+        this.lastKnownCodexSize.set(filePath, stat.size);
+
+        if (isDone) {
+          if (isActive && this.currentStatus === 'working') {
+            this.activeCodexFile = null;
+            this.setState('completed', 'Codex finished thinking!');
+          }
+          return;
+        }
+
+        const sizeChanged = prevSize !== undefined && prevSize !== stat.size;
+        if (recentlyModified || sizeChanged) {
+          this.activeCodexFile = filePath;
+          if (this.currentStatus !== 'working') {
+            this.setState('working', 'Codex is thinking…');
+          }
+        }
+      } catch {
+        // Ignore partial JSONL writes while streaming
+      }
+    };
+
+    this.codexPollTimer = setInterval(() => {
+      const dirs = getRecentSessionDirs();
+      const seen = new Set<string>();
+      for (const dir of dirs) {
+        try {
+          for (const f of fs.readdirSync(dir)) {
+            if (!f.endsWith('.jsonl')) continue;
+            const fp = path.join(dir, f);
+            seen.add(fp);
+            evaluateCodexFile(fp);
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (this.activeCodexFile && !seen.has(this.activeCodexFile)) {
+        evaluateCodexFile(this.activeCodexFile);
+      }
+    }, 900);
+  }
+
   public dispose(): void {
     if (this.antigravityIdleTimer) {
       clearTimeout(this.antigravityIdleTimer);
@@ -444,6 +540,9 @@ export class AgentWatcher implements vscode.Disposable {
     }
     if (this.copilotPollTimer) {
       clearInterval(this.copilotPollTimer);
+    }
+    if (this.codexPollTimer) {
+      clearInterval(this.codexPollTimer);
     }
     if (this.agentHostIdleTimer) {
       clearTimeout(this.agentHostIdleTimer);

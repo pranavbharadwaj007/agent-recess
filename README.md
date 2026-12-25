@@ -26,6 +26,9 @@ npm run dev
    code --extensionDevelopmentPath=/Users/pranavn/.gemini/antigravity/scratch/agent-arcade/extension
    ```
 3. **Auto-Popup Triggers**:
+   - **Codex (VS Code / CLI / Desktop)**: Automatically watches `~/.codex/sessions/YYYY/MM/DD/*.jsonl` — pops in on `task_started` / streaming events and shows the completion popup on `task_complete` or `turn_aborted`.
+   - **GitHub Copilot Chat & Agent Mode**: Automatically watches VS Code `chatSessions/*.json` and `globalStorage/agent-host.db-wal`.
+   - **Antigravity IDE**: Automatically watches `~/.gemini/antigravity/conversations/` and `transcript.jsonl`.
    - **State file hook**: Write `{"state":"working","task":"Refactoring"}` to `~/.agent-arcade/state.json` (or `.agent-arcade-state.json` in your workspace) to pop in, and `{"state":"completed"}` to pause, save, and auto-dismiss.
    - **VS Code Tasks**: Long-running VS Code tasks automatically trigger the pop-in/dismiss lifecycle when `agentArcade.watchTerminalActivity` is enabled.
    - **Commands / URI**: `AgentRecess: Signal Agent Thinking (Pop In)` / `vscode://agentrecess.agentrecess/start` and `/complete`.
