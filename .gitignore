@@ -1,6 +1,7 @@
 node_modules/
 webview-ui/dist/
 extension/out/
+desktop-overlay/build/
 launch-video/.hyperframes/
 .DS_Store
 *.log
