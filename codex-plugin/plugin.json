@@ -1,0 +1,11 @@
+{
+  "name": "agent-recess",
+  "version": "0.1.0",
+  "description": "AgentRecess for Codex — automatically signals AgentRecess when you submit a prompt and when Codex finishes thinking.",
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks.json",
+      "skills": "./skills"
+    }
+  }
+}

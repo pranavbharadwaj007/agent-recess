@@ -1,0 +1,26 @@
+{
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node /Users/pranavn/.gemini/antigravity/scratch/agent-arcade/codex-plugin/scripts/signal-recess.mjs working",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node /Users/pranavn/.gemini/antigravity/scratch/agent-arcade/codex-plugin/scripts/signal-recess.mjs completed",
+          "timeout": 5
+        }
+      ]
+    }
+  ]
+}
