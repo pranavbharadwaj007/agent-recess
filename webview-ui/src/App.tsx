@@ -7,6 +7,7 @@ import {
   Flame,
   Gamepad2,
   Grid3X3,
+  Bug,
   Pause,
   Play,
   Route,
@@ -30,6 +31,7 @@ import { NeonSnake } from './components/games/NeonSnake';
 import { CyberBreakout } from './components/games/CyberBreakout';
 import { Neon2048 } from './components/games/Neon2048';
 import { ReflexDash } from './components/games/ReflexDash';
+import { BugHunt } from './components/games/BugHunt';
 
 function GameIcon({ id }: { id: GameId }) {
   switch (id) {
@@ -41,6 +43,8 @@ function GameIcon({ id }: { id: GameId }) {
       return <Grid3X3 size={22} />;
     case 'mindsnap':
       return <Brain size={22} />;
+    case 'bug-hunt':
+      return <Bug size={22} />;
     case 'neon-snake':
       return <Sparkles size={22} />;
     case 'cyber-breakout':
@@ -321,6 +325,12 @@ export function App() {
             <MindsnapMatrix
               paused={paused}
               onFinish={(s, xp, m) => handleGameFinish('mindsnap', s, xp, m)}
+            />
+          )}
+          {activeGame.id === 'bug-hunt' && (
+            <BugHunt
+              paused={paused}
+              onFinish={(s, xp, m) => handleGameFinish('bug-hunt', s, xp, m)}
             />
           )}
           {activeGame.id === 'neon-snake' && (

@@ -10,7 +10,8 @@ export type BrainGameId =
   | 'speed-math'
   | 'math-maze'
   | 'cross-math'
-  | 'mindsnap';
+  | 'mindsnap'
+  | 'bug-hunt';
 
 export type GameId = ArcadeGameId | BrainGameId;
 

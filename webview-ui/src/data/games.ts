@@ -50,6 +50,18 @@ export const GAMES: GameMeta[] = [
     controlsHint: 'Click cells to recall the flashed pattern',
     featured: true,
   },
+  {
+    id: 'bug-hunt',
+    mode: 'brain',
+    title: 'Bug Hunt',
+    tagline: 'Find the one broken character in a tiny code snippet before the clock runs out.',
+    category: 'Code Logic',
+    avgDuration: '45s',
+    difficulty: 'Adaptive',
+    accent: 'emerald',
+    controlsHint: 'Click the character that fixes the code',
+    featured: true,
+  },
   // ARCADE MODE
   {
     id: 'neon-snake',

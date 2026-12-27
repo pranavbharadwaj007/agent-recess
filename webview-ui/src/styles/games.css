@@ -194,6 +194,32 @@
   opacity: 0.78;
 }
 
+/* Bug Hunt */
+.bug-hunt { width: 100%; }
+.bug-hunt-hud { width: 100%; max-width: 500px; }
+.bug-card {
+  width: min(100%, 500px);
+  padding: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.bug-card.correct { border-color: var(--accent-emerald); }
+.bug-card.wrong { border-color: var(--accent-rose); }
+.bug-card-heading { display: flex; align-items: center; gap: 7px; color: var(--accent-emerald); font-weight: 700; }
+.bug-card p, .bug-hint { margin: 0; color: var(--text-muted); font-size: 0.86rem; }
+.bug-code { box-sizing: border-box; width: 100%; overflow-wrap: anywhere; padding: 18px; border-radius: var(--radius-md); background: #080c18; border: 1px solid var(--border-subtle); color: #cbd5e1; font-family: var(--font-mono); font-size: clamp(0.8rem, 3vw, 1rem); }
+.bug-token { color: #fda4af; text-decoration: wavy underline #fb7185; }
+.bug-choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.bug-choices button { min-width: 110px; padding: 10px 15px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--accent-cyan); font-family: var(--font-mono); font-weight: 700; }
+.bug-choices button:hover:not(:disabled) { background: var(--accent-cyan-soft); border-color: var(--accent-cyan); }
+.bug-hunt-finish { min-height: 270px; justify-content: center; color: var(--accent-emerald); }
+.bug-hunt-finish h3, .bug-hunt-finish p { margin: 0; color: var(--text-primary); }
+
 /* Cross Math Grid */
 .crossmath-board {
   display: grid;
