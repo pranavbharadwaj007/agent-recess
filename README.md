@@ -8,6 +8,15 @@ Works with **Codex (Desktop App, CLI, VS Code Extension)**, **GitHub Copilot**, 
 
 ---
 
+## Demo Video
+
+[![AgentRecess × Codex Demo](./assets/demo-poster.jpg)](https://drive.google.com/file/d/1KhdJr5MOQ25zzcX_whxsn74M7moyskM-/view?usp=sharing)
+
+- **Compressed Shareable Video (in repo, ~41 MB, 1080p):** [`assets/agent-recess-codex-share.mp4`](./assets/agent-recess-codex-share.mp4)
+- **High-Resolution Video (Google Drive):** [Watch / Download Full Quality](https://drive.google.com/file/d/1KhdJr5MOQ25zzcX_whxsn74M7moyskM-/view?usp=sharing)
+
+---
+
 ## Try It in 30 Seconds (One Command)
 
 ### Option 1: macOS Floating Overlay for Codex (Recommended — No VS Code Required)

@@ -2,6 +2,12 @@
 
 In-house Codex plugin that hooks into Codex's lifecycle events (`UserPromptSubmit` and `Stop`) so **AgentRecess** pops in the instant you submit a prompt and shows the **"Your AI finished thinking!"** popup when Codex completes its turn.
 
+## Presentation Deck (Codex Community Meetup — Bengaluru)
+
+![AgentRecess × Codex Meetup Deck](./deck-preview.gif)
+
+- **Interactive HTML deck:** [`./index.html`](./index.html) (self-contained — open in any browser, Arrow keys / Space to navigate, `F` for fullscreen)
+
 ## How it works
 
 - `UserPromptSubmit` → writes `{"state":"working","task":"Codex is thinking…"}` to `~/.agent-arcade/state.json`.
